@@ -3,11 +3,11 @@ import { useState } from "react";
 function GoalForm({ onAdd }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [seconds, setSeconds] = useState(60);
+  const [deadline, setDeadline] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Clicked");
+    console.log("Clicked ✅");
 
     try {
       const res = await fetch("http://127.0.0.1:3000/api/goals", {
@@ -16,44 +16,61 @@ function GoalForm({ onAdd }) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          goal: { title, description, seconds },
+          goal: {
+            title,
+            description,
+            deadline,
+            progress: 0,
+          },
         }),
       });
 
-      if (!res.ok) throw new Error("Failed to create goal");
+      const data = await res.json();
+      console.log("Response:", data);
 
-      await res.json();
+      if (!res.ok) {
+        alert(data.errors?.join(", ") || "Failed ❌");
+        return;
+      }
+
+      onAdd(data);
 
       setTitle("");
       setDescription("");
-      setSeconds(60);
-      onAdd();
+      setDeadline("");
+
     } catch (err) {
       console.error(err);
+      alert("Server error ❌");
     }
   };
 
   return (
     <form className="form" onSubmit={handleSubmit}>
+      {/* ✅ Placeholder restored */}
       <input
         placeholder="🎯 Goal title"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
+        required
       />
 
+      {/* ✅ Placeholder restored */}
       <input
         placeholder="📝 Description"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
+        required
       />
 
       <input
-        type="number"
-        value={seconds}
-        onChange={(e) => setSeconds(e.target.value)}
+        type="date"
+        value={deadline}
+        onChange={(e) => setDeadline(e.target.value)}
+        required
       />
 
-      <button type="submit">⚡ Add Goal</button>
+      <button type="submit">Add Goal</button>
     </form>
   );
 }

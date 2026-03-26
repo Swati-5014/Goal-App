@@ -39,6 +39,6 @@ class Api::GoalsController < ApplicationController
   end
 
   def goal_params
-    params.require(:goal).permit(:title, :description, :seconds)
+  params.require(:goal).permit(:title, :description, :deadline, :progress)
   end
 end
